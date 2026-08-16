@@ -1,0 +1,75 @@
+# Regenerate with:  cd ios && xcodegen generate
+#
+# Before it will build, run scripts/stage-ios.sh from the repository root: it
+# bundles the web layer, copies the compiled contract's artifacts, and writes
+# the wallet seed and contract address into the app. The Resources directory
+# referenced below does not exist until then.
+name: MidnightOnDevice
+
+options:
+  bundleIdPrefix: network.midnight
+  createIntermediateGroups: true
+  # WKWebView's callAsyncJavaScript needs 15.0; the SwiftUI here (LabeledContent,
+  # NavigationStack, .task) needs 16.0.
+  deploymentTarget:
+    iOS: "16.0"
+
+packages:
+  ZkirIOS:
+    # Local path while the protocol handlers (handleProveRequest /
+    # handleCheckRequest) are unreleased — v0.1.1 predates them. Switch to:
+    #
+    #   url: https://github.com/sleepydogo/midnight-prover-ios
+    #   from: 0.2.0
+    #
+    # once that release is tagged, so the example demonstrates consuming the SDK
+    # the way anyone else would.
+    #
+    # Requires ../proof-server-sdk/swift/ZkirIOS.xcframework to exist; build it
+    # with that repository's scripts/build-xcframework.sh.
+    path: ../../proof-server-sdk
+
+targets:
+  MidnightOnDevice:
+    type: application
+    platform: iOS
+
+    sources:
+      - path: Sources
+      # Folder references, not groups: the server resolves requests against
+      # these directory trees at runtime, so the structure has to survive into
+      # the bundle rather than being flattened.
+      - path: Resources/web
+        type: folder
+        buildPhase: resources
+      - path: Resources/artifacts
+        type: folder
+        buildPhase: resources
+      - path: Resources/demo-config.json
+        buildPhase: resources
+      - path: Resources/material-digests.json
+        buildPhase: resources
+
+    dependencies:
+      - package: ZkirIOS
+
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: network.midnight.ondevice
+        CODE_SIGN_STYLE: Automatic
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+        ENABLE_BITCODE: NO
+        SWIFT_VERSION: "5.0"
+
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Midnight
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        # The proof server listens on loopback and the WebView loads from it
+        # over plain HTTP. Without this, App Transport Security blocks the load
+        # and the bridge never appears.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true

@@ -1,0 +1,6 @@
+{
+  "_comment": "Shape only. The real file is written by scripts/stage-ios.sh and is gitignored, because `seed` controls the wallet.",
+  "network": "preview",
+  "seed": "<128 hex characters — a BIP-39 seed, from .midnight-state.json or MIDNIGHT_WALLET_MNEMONIC>",
+  "contractAddress": "<printed by `npm run deploy`; null is valid and disables the read and write buttons>"
+}
